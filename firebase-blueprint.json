@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Career graph owner profile and contact header details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "summaryBio": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "headline", "location", "summaryBio", "createdAt", "updatedAt"]
+    },
+    "CareerRole": {
+      "title": "CareerRole",
+      "description": "A professional role held at an organization within a domain and timeframe.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "clientOrganization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "start": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "end": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "organization", "clientOrganization", "domain", "start", "end", "summary", "createdAt", "updatedAt"]
+    },
+    "Accomplishment": {
+      "title": "Accomplishment",
+      "description": "An XYZ accomplishment linked to a role, canonical skills, and tools.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "how": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "ownershipVerb": {
+          "type": "string",
+          "enum": ["led", "owned", "contributed", "supported"]
+        },
+        "skills": {
+          "type": "array",
+          "description": "Weighted canonical skill links."
+        },
+        "tools": {
+          "type": "array",
+          "description": "Tools and technologies used."
+        },
+        "missingMetrics": {
+          "type": "array",
+          "description": "Missing outcome or metric notes."
+        },
+        "notes": {
+          "type": "array",
+          "description": "Honesty and clarification notes."
+        },
+        "rawText": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "roleId", "what", "how", "outcome", "ownershipVerb", "skills", "tools", "missingMetrics", "notes", "rawText", "createdAt", "updatedAt"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "An education credential node belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "degree": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "field": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "start": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "end": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "institution", "degree", "field", "start", "end", "createdAt", "updatedAt"]
+    },
+    "JobGraph": {
+      "title": "JobGraph",
+      "description": "A target job description extracted onto canonical skill nodes and organization context.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "organizationMission": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "organizationIndustry": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "organizationValues": {
+          "type": "array"
+        },
+        "rawDescription": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "requirements": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "organization", "organizationMission", "organizationIndustry", "organizationValues", "rawDescription", "requirements", "createdAt", "updatedAt"]
+    },
+    "TailoredResume": {
+      "title": "TailoredResume",
+      "description": "A tailored 1-page ATS resume generated from graph evidence and a chosen narrative arc.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobTitle": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "narrativeArc": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "arcRationale": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "experience": {
+          "type": "array"
+        },
+        "skillsGroups": {
+          "type": "array"
+        },
+        "educationLines": {
+          "type": "array"
+        },
+        "acceptanceChecks": {
+          "type": "object"
+        },
+        "coverLetter": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "jobId", "jobTitle", "organization", "narrativeArc", "arcRationale", "summary", "experience", "skillsGroups", "educationLines", "acceptanceChecks", "coverLetter", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and resume header contact data, strictly private to the owner."
+    },
+    "/users/{userId}/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/CareerRole" },
+      "description": "Roles held by the user in their permanent career graph."
+    },
+    "/users/{userId}/accomplishments/{accId}": {
+      "schema": { "$ref": "#/entities/Accomplishment" },
+      "description": "XYZ accomplishments achieved in roles and linked to canonical skills."
+    },
+    "/users/{userId}/education/{eduId}": {
+      "schema": { "$ref": "#/entities/Education" },
+      "description": "Education credentials in the user's career graph."
+    },
+    "/users/{userId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobGraph" },
+      "description": "Target job descriptions mapped onto canonical skill requirements."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/TailoredResume" },
+      "description": "Generated 1-page ATS resumes and cover letters tied to a job graph."
+    }
+  }
+}

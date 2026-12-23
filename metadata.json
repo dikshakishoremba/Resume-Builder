@@ -1,0 +1,8 @@
+{
+  "name": "Threadline — Career Graph Resume Builder",
+  "description": "Turn plain-language career wins and job descriptions into connected skill graphs, uncover gaps, and generate traceable 1-page ATS-friendly resumes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,342 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'headline', 'location', 'summaryBio', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'headline', 'location', 'summaryBio', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidString(data.displayName, 1, 120)
+        && isValidString(data.email, 0, 200)
+        && isValidString(data.headline, 0, 200)
+        && isValidString(data.location, 0, 120)
+        && isValidString(data.summaryBio, 0, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerRole(data, userId, roleId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'organization', 'clientOrganization', 'domain', 'start', 'end', 'summary', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'organization', 'clientOrganization', 'domain', 'start', 'end', 'summary', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == roleId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.title, 1, 160)
+        && isValidString(data.organization, 1, 160)
+        && isValidString(data.clientOrganization, 0, 160)
+        && isValidString(data.domain, 0, 120)
+        && isValidString(data.start, 0, 40)
+        && isValidString(data.end, 0, 40)
+        && isValidString(data.summary, 0, 800)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccomplishment(data, userId, accId) {
+      return data.keys().hasAll(['id', 'userId', 'roleId', 'what', 'how', 'outcome', 'ownershipVerb', 'skills', 'tools', 'missingMetrics', 'notes', 'rawText', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'roleId', 'what', 'how', 'outcome', 'ownershipVerb', 'skills', 'tools', 'missingMetrics', 'notes', 'rawText', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == accId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.roleId)
+        && isValidString(data.what, 1, 600)
+        && isValidString(data.how, 0, 600)
+        && isValidString(data.outcome, 0, 600)
+        && data.ownershipVerb in ['led', 'owned', 'contributed', 'supported']
+        && data.skills is list
+        && data.skills.size() <= 12
+        && (data.skills.size() == 0 || (
+          data.skills[0] is map
+          && data.skills[0].keys().hasAll(['skillId', 'weight', 'reason'])
+          && data.skills[0].skillId is string
+          && data.skills[0].skillId.size() <= 80
+          && data.skills[0].weight in [1, 2]
+          && data.skills[0].reason is string
+          && data.skills[0].reason.size() <= 300
+        ))
+        && isValidStringList(data.tools, 15, 80)
+        && isValidStringList(data.missingMetrics, 10, 240)
+        && isValidStringList(data.notes, 10, 300)
+        && isValidString(data.rawText, 0, 3000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEducation(data, userId, eduId) {
+      return data.keys().hasAll(['id', 'userId', 'institution', 'degree', 'field', 'start', 'end', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'institution', 'degree', 'field', 'start', 'end', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == eduId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.institution, 1, 160)
+        && isValidString(data.degree, 0, 160)
+        && isValidString(data.field, 0, 160)
+        && isValidString(data.start, 0, 40)
+        && isValidString(data.end, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobGraph(data, userId, jobId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'organization', 'organizationMission', 'organizationIndustry', 'organizationValues', 'rawDescription', 'requirements', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'organization', 'organizationMission', 'organizationIndustry', 'organizationValues', 'rawDescription', 'requirements', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == jobId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.title, 1, 180)
+        && isValidString(data.organization, 1, 160)
+        && isValidString(data.organizationMission, 0, 600)
+        && isValidString(data.organizationIndustry, 0, 160)
+        && isValidStringList(data.organizationValues, 10, 120)
+        && isValidString(data.rawDescription, 1, 15000)
+        && data.requirements is list
+        && data.requirements.size() <= 25
+        && (data.requirements.size() == 0 || (
+          data.requirements[0] is map
+          && data.requirements[0].keys().hasAll(['skillId', 'priority', 'jobPhrase'])
+          && data.requirements[0].skillId is string
+          && data.requirements[0].skillId.size() <= 80
+          && data.requirements[0].priority in ['required', 'preferred']
+          && data.requirements[0].jobPhrase is string
+          && data.requirements[0].jobPhrase.size() <= 300
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTailoredResume(data, userId, resumeId) {
+      return data.keys().hasAll(['id', 'userId', 'jobId', 'jobTitle', 'organization', 'narrativeArc', 'arcRationale', 'summary', 'experience', 'skillsGroups', 'educationLines', 'acceptanceChecks', 'coverLetter', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'jobId', 'jobTitle', 'organization', 'narrativeArc', 'arcRationale', 'summary', 'experience', 'skillsGroups', 'educationLines', 'acceptanceChecks', 'coverLetter', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == resumeId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.jobId)
+        && isValidString(data.jobTitle, 1, 180)
+        && isValidString(data.organization, 1, 160)
+        && isValidString(data.narrativeArc, 1, 400)
+        && isValidString(data.arcRationale, 0, 1000)
+        && isValidString(data.summary, 1, 1200)
+        && data.experience is list
+        && data.experience.size() <= 12
+        && (data.experience.size() == 0 || data.experience[0] is map)
+        && data.skillsGroups is list
+        && data.skillsGroups.size() <= 10
+        && (data.skillsGroups.size() == 0 || data.skillsGroups[0] is map)
+        && isValidStringList(data.educationLines, 6, 240)
+        && data.acceptanceChecks is map
+        && data.acceptanceChecks.keys().hasAll(['parsesCleanly', 'coversProvable', 'traceable', 'oneArc', 'onePage'])
+        && data.acceptanceChecks.parsesCleanly is bool
+        && data.acceptanceChecks.coversProvable is bool
+        && data.acceptanceChecks.traceable is bool
+        && data.acceptanceChecks.oneArc is bool
+        && data.acceptanceChecks.onePage is bool
+        && isValidString(data.coverLetter, 0, 6000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow list: if false;
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'headline', 'location', 'summaryBio', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /roles/{roleId} {
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(roleId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(roleId)
+          && isOwner(userId)
+          && isValidCareerRole(incoming(), userId, roleId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(roleId)
+          && isOwner(userId)
+          && isValidCareerRole(incoming(), userId, roleId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'organization', 'clientOrganization', 'domain', 'start', 'end', 'summary', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId)
+          && isValidId(roleId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+
+      match /accomplishments/{accId} {
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(accId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(accId)
+          && isOwner(userId)
+          && isValidAccomplishment(incoming(), userId, accId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/roles/$(incoming().roleId));
+        allow update: if isValidId(userId)
+          && isValidId(accId)
+          && isOwner(userId)
+          && isValidAccomplishment(incoming(), userId, accId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['roleId', 'what', 'how', 'outcome', 'ownershipVerb', 'skills', 'tools', 'missingMetrics', 'notes', 'rawText', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && exists(/databases/$(database)/documents/users/$(userId)/roles/$(incoming().roleId));
+        allow delete: if isValidId(userId)
+          && isValidId(accId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+
+      match /education/{eduId} {
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(eduId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(eduId)
+          && isOwner(userId)
+          && isValidEducation(incoming(), userId, eduId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(eduId)
+          && isOwner(userId)
+          && isValidEducation(incoming(), userId, eduId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['institution', 'degree', 'field', 'start', 'end', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId)
+          && isValidId(eduId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+
+      match /jobs/{jobId} {
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(jobId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(jobId)
+          && isOwner(userId)
+          && isValidJobGraph(incoming(), userId, jobId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(jobId)
+          && isOwner(userId)
+          && isValidJobGraph(incoming(), userId, jobId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'organization', 'organizationMission', 'organizationIndustry', 'organizationValues', 'rawDescription', 'requirements', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId)
+          && isValidId(jobId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+
+      match /resumes/{resumeId} {
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(resumeId)
+          && isOwner(userId)
+          && isValidTailoredResume(incoming(), userId, resumeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/jobs/$(incoming().jobId));
+        allow update: if isValidId(userId)
+          && isValidId(resumeId)
+          && isOwner(userId)
+          && isValidTailoredResume(incoming(), userId, resumeId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().jobId == existing().jobId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['jobTitle', 'organization', 'narrativeArc', 'arcRationale', 'summary', 'experience', 'skillsGroups', 'educationLines', 'acceptanceChecks', 'coverLetter', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && exists(/databases/$(database)/documents/users/$(userId)/jobs/$(incoming().jobId));
+        allow delete: if isValidId(userId)
+          && isValidId(resumeId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}
